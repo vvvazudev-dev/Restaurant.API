@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { authenticatorCode, submitPassword, restaurantOwner, csrf } from './fixture.js';
+import { openSignIn, submitIdentityForm, submitAuthenticator, submitPassword, restaurantOwner, csrf } from './fixture.js';
 test.setTimeout(600000);
 const adminEmail = process.env.UI_STD_ADMIN_EMAIL ?? 'admin@foundation.example.test';
 const targetEmail = process.env.UI_STD_TARGET_EMAIL ?? adminEmail;
@@ -66,26 +66,22 @@ for (const [app, path] of [['admin', '/global-admin/'], ['portal', '/portal/'], 
 }
 test('Identity password and authenticator verified HTTPS presentation', async ({ page }, info) => {
     await page.goto('/global-admin/');
-    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+    await openSignIn(page);
     await expect(page.getByLabel('Password')).toBeVisible();
     await matrix(page, info, 'identity-password');
-    await page.getByLabel('Email address').fill(adminEmail);
-    await page.getByLabel('Password').fill(process.env.FOUNDATION_BROWSER_PASSWORD);
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await submitIdentityForm(page, async () => {
+        await page.getByLabel('Email address').fill(adminEmail, { timeout: 15_000 });
+        await page.getByLabel('Password').fill(process.env.FOUNDATION_BROWSER_PASSWORD, { timeout: 15_000 });
+    });
     await expect(page.getByLabel('Authenticator code')).toBeVisible();
     await matrix(page, info, 'identity-mfa');
-    await page.getByLabel('Authenticator code').fill(authenticatorCode(process.env.FOUNDATION_BROWSER_TOTP));
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await submitAuthenticator(page);
     await expect(page.getByRole('navigation', { name: 'SaaS administration sections' })).toBeVisible();
 });
 test('Global Admin complete navigation and permission dialog responsive checks', async ({ page }, info) => {
     await page.goto('/global-admin/');
-    await page.getByRole('link', { name: 'Sign in', exact: true }).click();
-    await page.getByLabel('Email address').fill(adminEmail);
-    await page.getByLabel('Password').fill(process.env.FOUNDATION_BROWSER_PASSWORD);
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await page.getByLabel('Authenticator code').fill(authenticatorCode(process.env.FOUNDATION_BROWSER_TOTP));
-    await page.getByRole('button', { name: 'Continue' }).click();
+    await submitPassword(page, adminEmail);
+    await submitAuthenticator(page);
     const nav = page.getByRole('navigation', { name: 'SaaS administration sections' });
     await expect(nav).toBeVisible();
     const labels = await nav.getByRole('button').allTextContents();

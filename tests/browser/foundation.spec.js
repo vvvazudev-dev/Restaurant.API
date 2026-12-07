@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticatorCode, checkAccessibility, submitPassword } from './fixture.js';
+import { submitAuthenticator, checkAccessibility, submitPassword } from './fixture.js';
 
 const portalFixture = 'portal@foundation.example.test';
 const adminFixture = 'admin@foundation.example.test';
@@ -57,8 +57,7 @@ test('Global Admin requires TOTP before granting application access', async ({ p
 
   const access = await page.request.get('/api/v1/session/access?app=globalAdmin');
   expect(access.status()).toBe(401);
-  await page.getByLabel('Authenticator code').fill(authenticatorCode(process.env.FOUNDATION_BROWSER_TOTP));
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await submitAuthenticator(page);
   await expect(page.getByRole('region', { name: 'Session' }).getByRole('status'))
     .toHaveText('Signed in as Foundation admin');
   await page.screenshot({ path: info.outputPath('global-admin.png') });

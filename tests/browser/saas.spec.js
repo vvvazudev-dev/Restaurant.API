@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { authenticatorCode, checkAccessibility, submitPassword, verificationCode } from './fixture.js';
+import { submitAuthenticator, checkAccessibility, submitPassword, verificationCode } from './fixture.js';
 
 const ownerEmail = 'owner@saas.example.test';
 const adminEmail = 'admin@foundation.example.test';
@@ -39,8 +39,7 @@ test('An owner verifies their address and resumes saved onboarding', async ({ pa
 test('An explicitly permitted Global Admin configures a subscription plan', async ({ page }, info) => {
   await page.goto('/global-admin/');
   await submitPassword(page, adminEmail);
-  await page.getByLabel('Authenticator code').fill(authenticatorCode(process.env.FOUNDATION_BROWSER_TOTP));
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await submitAuthenticator(page);
 
   await page.getByRole('button', { name: 'Plans', exact: true }).click();
   await page.locator('#admin-create-plan-name').fill('Browser annual plan');

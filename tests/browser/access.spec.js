@@ -1,11 +1,10 @@
 import { expect, test } from '@playwright/test';
-import { authenticatorCode, checkAccessibility, submitPassword } from './fixture.js';
+import { submitAuthenticator, checkAccessibility, submitPassword } from './fixture.js';
 
 test('Global Admin confirms and saves a versioned permission set', async ({ page }, info) => {
   await page.goto('/global-admin/');
   await submitPassword(page, 'admin@foundation.example.test');
-  await page.getByLabel('Authenticator code').fill(authenticatorCode(process.env.FOUNDATION_BROWSER_TOTP));
-  await page.getByRole('button', { name: 'Continue' }).click();
+  await submitAuthenticator(page);
   await page.getByRole('button', { name: 'Audit and permissions', exact: true }).click();
   await page.getByLabel('Search administrators by name, email or ID').fill('admin@foundation.example.test');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
