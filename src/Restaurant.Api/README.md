@@ -60,3 +60,9 @@ Bootstrap permission administration with the database administrator by granting 
 Run `--migrate` to apply the offer extension to an existing menu database. Items and branch overrides accept an optional `offer` with `kind` (`fixed` INR or `percentage`), positive `value`, and ordered UTC `startsAt`/`endsAt` timestamps. Send `null` to clear it. Active branch offers take precedence; inactive branch offers fall back to the master offer. Intervals include the start and exclude the end; prices round to two decimals and stop at zero.
 
 `GET /api/v1/menu/tenants/{tenantId}/branches/{branchId}/public-catalog` requires no sign-in or dining session. It returns visible branch items with original and discounted prices and the active offer. Archived categories/items and scheduled unavailable items are omitted. The authenticated catalog retains its preview option. The contract is available at `/openapi/menu-v1.json` in Development.
+
+### Shared identity styles at build time
+
+API builds require the coordinated `Restaurant.UI` source checkout because sign-in and MFA reuse its single shared design-system source. Place it beside `Restaurant.API`, use `Restaurant.API/paired-ui` (preferred automatically when present), or pass `-p:RestaurantUiRoot=/absolute/path/to/Restaurant.UI` to build/test/publish. The build validates the required foundation, token and component styles and copies them into output/publish `identity-assets`; runtime deployments need only the published API artifacts.
+
+The Foundation workflow always checks out the UI sources. Known developer feature pushes retain paired feature validation; UI-STD-001 pushes and PRs from the fixed developer API fork use the fixed developer UI feature branch. Other contexts, including upstream main and unrelated PR forks, use upstream UI main. UI-STD-001 therefore requires coordinated UI asset landing before API main builds. No PR-provided repository or arbitrary branch is used for the paired UI checkout.

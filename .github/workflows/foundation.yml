@@ -9,6 +9,7 @@ on:
       - 'feature/module-04-menu-management'
       - 'feature/m02-enh-01-access-management'
       - 'feature/module-04-offers-public-menu'
+      - 'feature/ui-std-001'
       - 'main'
   pull_request:
     branches:
@@ -72,19 +73,48 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           global-json-file: global.json
-      - uses: actions/checkout@v4
-        if: github.repository == 'vvvazudev-dev/Restaurant.API' && (github.ref == 'refs/heads/feature/module-01-foundation' || github.ref == 'refs/heads/feature/module-02-saas-management' || github.ref == 'refs/heads/feature/module-03-restaurant-management' || github.ref == 'refs/heads/feature/module-04-menu-management' || github.ref == 'refs/heads/feature/m02-enh-01-access-management' || github.ref == 'refs/heads/feature/module-04-offers-public-menu')
+      - name: Select the trusted paired UI source
+        id: ui-source
+        env:
+          API_REPOSITORY: ${{ github.repository }}
+          API_REF: ${{ github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          repository=viZnu-vaZudev/Restaurant.UI
+          ref=main
+          candidate=false
+          if [[ "$API_REPOSITORY" == vvvazudev-dev/Restaurant.API ]]; then
+            case "$API_REF" in
+              refs/heads/feature/module-01-foundation|refs/heads/feature/module-02-saas-management|refs/heads/feature/module-03-restaurant-management|refs/heads/feature/module-04-menu-management|refs/heads/feature/m02-enh-01-access-management|refs/heads/feature/module-04-offers-public-menu|refs/heads/feature/ui-std-001)
+                repository=vvvazudev-dev/Restaurant.UI
+                ref="${API_REF#refs/heads/}"
+                candidate=true ;;
+            esac
+          fi
+          if [[ "$EVENT_NAME" == pull_request && "$PR_HEAD_REPOSITORY" == vvvazudev-dev/Restaurant.API && "$PR_HEAD_REF" == feature/ui-std-001 ]]; then
+            repository=vvvazudev-dev/Restaurant.UI
+            ref=feature/ui-std-001
+            candidate=true
+          fi
+          echo "repository=$repository" >> "$GITHUB_OUTPUT"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+      - name: Check out the UI stylesheet source
+        uses: actions/checkout@v4
         with:
-          repository: vvvazudev-dev/Restaurant.UI
-          ref: ${{ github.ref_name }}
+          repository: ${{ steps.ui-source.outputs.repository }}
+          ref: ${{ steps.ui-source.outputs.ref }}
           path: paired-ui
           persist-credentials: false
       - uses: actions/setup-node@v4
-        if: github.repository == 'vvvazudev-dev/Restaurant.API' && (github.ref == 'refs/heads/feature/module-01-foundation' || github.ref == 'refs/heads/feature/module-02-saas-management' || github.ref == 'refs/heads/feature/module-03-restaurant-management' || github.ref == 'refs/heads/feature/module-04-menu-management' || github.ref == 'refs/heads/feature/m02-enh-01-access-management' || github.ref == 'refs/heads/feature/module-04-offers-public-menu')
+        if: steps.ui-source.outputs.candidate == 'true'
         with:
           node-version: '24'
       - name: Build the paired UI candidate and install browser test dependencies
-        if: github.repository == 'vvvazudev-dev/Restaurant.API' && (github.ref == 'refs/heads/feature/module-01-foundation' || github.ref == 'refs/heads/feature/module-02-saas-management' || github.ref == 'refs/heads/feature/module-03-restaurant-management' || github.ref == 'refs/heads/feature/module-04-menu-management' || github.ref == 'refs/heads/feature/m02-enh-01-access-management' || github.ref == 'refs/heads/feature/module-04-offers-public-menu')
+        if: steps.ui-source.outputs.candidate == 'true'
         run: |
           set -euo pipefail
           ui_root="$RUNNER_TEMP/foundation-ui"
@@ -275,7 +305,7 @@ jobs:
             NODE_EXTRA_CA_CERTS="$RUNNER_TEMP/foundation-ca.crt" npm --prefix tests/browser test
           fi
       - uses: actions/upload-artifact@v4
-        if: success() && github.repository == 'vvvazudev-dev/Restaurant.API' && (github.ref == 'refs/heads/feature/module-01-foundation' || github.ref == 'refs/heads/feature/module-02-saas-management' || github.ref == 'refs/heads/feature/module-03-restaurant-management' || github.ref == 'refs/heads/feature/module-04-menu-management' || github.ref == 'refs/heads/feature/m02-enh-01-access-management' || github.ref == 'refs/heads/feature/module-04-offers-public-menu')
+        if: success() && ((github.repository == 'vvvazudev-dev/Restaurant.API' && (github.ref == 'refs/heads/feature/module-01-foundation' || github.ref == 'refs/heads/feature/module-02-saas-management' || github.ref == 'refs/heads/feature/module-03-restaurant-management' || github.ref == 'refs/heads/feature/module-04-menu-management' || github.ref == 'refs/heads/feature/m02-enh-01-access-management' || github.ref == 'refs/heads/feature/module-04-offers-public-menu' || github.ref == 'refs/heads/feature/ui-std-001')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'vvvazudev-dev/Restaurant.API' && github.event.pull_request.head.ref == 'feature/ui-std-001'))
         with:
           name: foundation-browser-screenshots
           path: tests/browser/test-results/**/*.png

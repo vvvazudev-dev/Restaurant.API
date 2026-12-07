@@ -157,6 +157,16 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 
+var identityAssets = Path.Combine(AppContext.BaseDirectory, "identity-assets");
+if (Directory.Exists(identityAssets))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(identityAssets),
+        RequestPath = "/identity-assets"
+    });
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapGet("/openapi/v1.json", () => Results.File(

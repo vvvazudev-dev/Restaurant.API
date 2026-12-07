@@ -29,9 +29,9 @@ test('An owner verifies their address and resumes saved onboarding', async ({ pa
   await page.locator('#owner-onboarding-step').selectOption('menu');
   await page.locator('#owner-onboarding-completed').selectOption('true');
   await page.getByRole('button', { name: 'Save step' }).click();
-  await expect(page.getByRole('row', { name: 'Menu Complete' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^(?:Step )?Menu (?:Status )?Complete$/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('row', { name: 'Menu Complete' })).toBeVisible();
+  await expect(page.getByRole('row', { name: /^(?:Step )?Menu (?:Status )?Complete$/ })).toBeVisible();
   await checkAccessibility(page);
   await page.screenshot({ path: info.outputPath('saas-owner-onboarding.png') });
 });

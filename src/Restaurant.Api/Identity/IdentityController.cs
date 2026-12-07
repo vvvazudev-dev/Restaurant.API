@@ -118,22 +118,22 @@ public sealed class IdentityController(
 
     private ContentResult Page(string title, string action, string returnUrl, bool mfa, bool failure = false)
     {
-        Response.Headers.ContentSecurityPolicy = "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+        Response.Headers.ContentSecurityPolicy = "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
         var antiforgeryTokens = antiforgery.GetAndStoreTokens(HttpContext);
         var fields = mfa
             ? """
-                <p>Enter the six-digit code from your authenticator.</p>
-                <p><label for="code">Authenticator code</label><br>
+                <p class="muted">Enter the six-digit code from your authenticator.</p>
+                <p class="identity-field"><label for="code">Authenticator code</label>
                 <input id="code" name="code" inputmode="numeric" autocomplete="one-time-code"
                        pattern="[0-9]{6}" maxlength="6" required></p>
               """
             : """
-                <p><label for="email">Email address</label><br>
+                <p class="identity-field"><label for="email">Email address</label>
                 <input id="email" name="email" type="email" autocomplete="username" maxlength="256" required></p>
-                <p><label for="password">Password</label><br>
+                <p class="identity-field"><label for="password">Password</label>
                 <input id="password" name="password" type="password" autocomplete="current-password" maxlength="1024" required></p>
               """;
-        var error = failure ? "<p role=\"alert\">We could not verify your sign-in. Check your details and try again.</p>" : "";
+        var error = failure ? "<p class=\"notice error\" role=\"alert\">We could not verify your sign-in. Check your details and try again.</p>" : "";
         return Content($$"""
             <!doctype html>
             <html lang="en">
@@ -141,12 +141,14 @@ public sealed class IdentityController(
               <meta charset="utf-8">
               <meta name="viewport" content="width=device-width, initial-scale=1">
               <title>{{title}} | Restaurant</title>
+              <link rel="stylesheet" href="/identity-assets/foundation.css">
             </head>
-            <body>
-            <main>
-              <h1>{{title}}</h1>
+            <body class="identity-page">
+            <main class="identity-card" aria-labelledby="identity-title">
+              <p class="eyebrow">Restaurant</p>
+              <h1 id="identity-title">{{title}}</h1>
               {{error}}
-              <form action="{{action}}" method="post">
+              <form class="identity-form" action="{{action}}" method="post">
                 <input type="hidden" name="{{WebUtility.HtmlEncode(antiforgeryTokens.FormFieldName)}}" value="{{WebUtility.HtmlEncode(antiforgeryTokens.RequestToken)}}">
                 <input type="hidden" name="returnUrl" value="{{WebUtility.HtmlEncode(returnUrl)}}">
                 {{fields}}

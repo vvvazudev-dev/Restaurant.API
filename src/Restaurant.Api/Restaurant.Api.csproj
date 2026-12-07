@@ -4,8 +4,13 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestaurantUiRoot Condition="'$(RestaurantUiRoot)' == '' And Exists('$(MSBuildProjectDirectory)/../../paired-ui/shared/foundation.css')">$(MSBuildProjectDirectory)/../../paired-ui</RestaurantUiRoot>
+    <RestaurantUiRoot Condition="'$(RestaurantUiRoot)' == ''">$(MSBuildProjectDirectory)/../../../Restaurant.UI</RestaurantUiRoot>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="$(RestaurantUiRoot)/shared/foundation.css" Link="identity-assets/foundation.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(RestaurantUiRoot)/shared/design-system/tokens.css" Link="identity-assets/design-system/tokens.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="$(RestaurantUiRoot)/shared/design-system/components.css" Link="identity-assets/design-system/components.css" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../Modules/Restaurant.Modules.Foundation/Restaurant.Modules.Foundation.csproj" />
     <ProjectReference Include="../Modules/Restaurant.Modules.Saas/Restaurant.Modules.Saas.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="10.0.15" />
@@ -16,4 +21,8 @@
     <Content Include="../../contracts/menu-v1.openapi.json" Link="contracts/menu-v1.openapi.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../contracts/foundation-v1.openapi.json" Link="contracts/foundation-v1.openapi.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="VerifyIdentityDesignSystem" BeforeTargets="PrepareForBuild"
+          Condition="!Exists('$(RestaurantUiRoot)/shared/foundation.css') Or !Exists('$(RestaurantUiRoot)/shared/design-system/tokens.css') Or !Exists('$(RestaurantUiRoot)/shared/design-system/components.css')">
+    <Error Text="Identity presentation requires Restaurant.UI shared design-system sources. Check out Restaurant.UI beside Restaurant.API or into paired-ui at the API root, or set -p:RestaurantUiRoot=/path/to/Restaurant.UI (UI-STD-001)." />
+  </Target>
 </Project>

@@ -28,3 +28,7 @@ These rules apply to the Orchestrator and every agent, subagent, skill, script, 
 The human owner is `viZnu-vaZudev`. Codex uses `vvvazudev-dev` for GitHub. The originals are `viZnu-vaZudev/Restaurant.API` and `viZnu-vaZudev/Restaurant.UI`. The writable development forks are `vvvazudev-dev/Restaurant.API` and `vvvazudev-dev/Restaurant.UI`. Obtain and verify an owner-authored decision on the exact requirement version before implementation. Obtain explicit authorization before publishing a pull request and record it separately.
 
 Verify the authenticated identity and repository pairing before work and before remote mutations. Stop dependent work and report any unexpected or unverifiable identity, callable owner connection, or incorrect repository or PR direction. Keep owner sign-in and merging outside the agent-accessible browser context. Follow the canonical API workflow for approval verification, fork synchronization, and publication.
+
+## Identity UI presentation
+
+For UI-related API identity tasks, read and apply the sibling UI checkout's [restaurant-ui skill](../Restaurant.UI/.agents/skills/restaurant-ui/SKILL.md). Resolve and verify that checkout before changing presentation. Identity styles must reuse its shared foundation and design-system assets through linked build content; do not duplicate design tokens or weaken authentication, MFA, antiforgery, or CSP controls.

@@ -114,6 +114,38 @@ public sealed class FoundationContractTests(WebApplicationFactory<Program> facto
     }
 
     [Fact]
+    public async Task Sign_in_uses_shared_styles_without_weakening_page_security()
+    {
+        using var client = CreateClient();
+        using var response = await client.GetAsync(
+            "/identity/sign-in?returnUrl=%2Fconnect%2Fauthorize%3Fclient_id%3Dtest%26x%3D%22%3C");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Equal("default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+            response.Headers.GetValues("Content-Security-Policy").Single());
+        var html = await response.Content.ReadAsStringAsync();
+        Assert.Contains("href=\"/identity-assets/foundation.css\"", html);
+        Assert.Contains("aria-labelledby=\"identity-title\"", html);
+        Assert.Contains("name=\"__RequestVerificationToken\"", html);
+        Assert.Contains("&amp;x=&quot;&lt;", html);
+        Assert.DoesNotContain("<style", html);
+        Assert.DoesNotContain("<script", html);
+        Assert.Contains("autocomplete=\"current-password\"", html);
+
+        using var css = await client.GetAsync("/identity-assets/foundation.css");
+        Assert.Equal(HttpStatusCode.OK, css.StatusCode);
+        Assert.Equal("text/css", css.Content.Headers.ContentType?.MediaType);
+        foreach (var asset in new[] { "tokens.css", "components.css" })
+        {
+            using var shared = await client.GetAsync("/identity-assets/design-system/" + asset);
+            Assert.Equal(HttpStatusCode.OK, shared.StatusCode);
+            Assert.Equal("text/css", shared.Content.Headers.ContentType?.MediaType);
+        }
+        using var privateFile = await client.GetAsync("/identity-assets/AGENTS.md");
+        Assert.Equal(HttpStatusCode.NotFound, privateFile.StatusCode);
+    }
+
+    [Fact]
     public void Issuer_and_bff_cookies_use_revocable_server_side_tickets()
     {
         var options = factory.Services.GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>();
